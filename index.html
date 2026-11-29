@@ -47,6 +47,33 @@ h1{font-size:22px!important}
 .division-grid{grid-template-columns:1fr!important}
 .ticker-track{animation-duration:30s}
 }
+/* TL-JOIN-BAR START */
+#tl-join{
+  --tl-join-bg:#F7F6F3;
+  --tl-join-fg:#1B2A4A;
+  --tl-join-accent:#C9A84C;
+  --tl-join-border:#E5E5E5;
+  position:absolute;z-index:6;display:flex;align-items:center;flex-wrap:nowrap;gap:6px;box-sizing:border-box;
+  width:max-content;max-width:100%;margin:0;padding:3px 3px 3px 12px;
+  background:var(--tl-join-bg);color:var(--tl-join-fg);border:1px solid var(--tl-join-border);border-radius:999px;
+  font-family:'Libre Franklin',sans-serif;line-height:1
+}
+#tl-join.is-mobile{width:100%;max-width:100%;margin:0;border-radius:0;border-left:0;border-right:0;padding:6px 10px}
+.tl-join-label{flex:none;font-size:12px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.tl-join-email{flex:1 1 auto;min-width:0;width:9.5em;border:0;background:transparent;color:var(--tl-join-fg);font:inherit;font-size:16px;padding:6px 0;outline:none}
+.tl-join-email::placeholder{color:var(--tl-join-fg);opacity:.55}
+.tl-join-go{flex:none;width:32px;height:32px;border:0;border-radius:999px;background:var(--tl-join-accent);color:#fff;font-size:16px;font-weight:800;line-height:1;cursor:pointer}
+.tl-join-go:disabled{opacity:.55}
+.tl-join-hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.tl-join-note{display:none;margin:0;font-size:13px;font-weight:800;white-space:nowrap}
+#tl-join.is-done .tl-join-label,#tl-join.is-done .tl-join-email,#tl-join.is-done .tl-join-go,#tl-join.is-error .tl-join-label,#tl-join.is-error .tl-join-email,#tl-join.is-invalid .tl-join-label{display:none}
+#tl-join.is-done .tl-join-note,#tl-join.is-error .tl-join-note,#tl-join.is-invalid .tl-join-note{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#tl-join.is-error .tl-join-note{flex:1;color:#9B2C2C}
+#tl-join.is-invalid .tl-join-note{flex:none;color:#9B2C2C}
+@media(max-width:640px){
+.hdr.tl-join-pad{padding-bottom:48px!important}
+}
+/* TL-JOIN-BAR END */
 </style>
 </head>
 <body>
@@ -183,12 +210,6 @@ function App(){
   const[signEmail,setSignEmail]=React.useState("");
   const[signLeagues,setSignLeagues]=React.useState([]);
   const[signSent,setSignSent]=React.useState(false);
-  const[interestName,setInterestName]=React.useState("");
-  const[interestEmail,setInterestEmail]=React.useState("");
-  const[interestHp,setInterestHp]=React.useState("");
-  const[interestBusy,setInterestBusy]=React.useState(false);
-  const[interestErr,setInterestErr]=React.useState("");
-  const[interestDone,setInterestDone]=React.useState(function(){try{return localStorage.getItem("tl_interest")==="1"}catch(e){return false}});
   const chatRef=React.useRef(null);
   const skip=React.useRef(false);
   const prevPC=React.useRef(0);
@@ -456,38 +477,6 @@ function App(){
     else setSignLeagues([].concat(signLeagues,[lg]));
   }
 
-  function submitInterest(e){
-    if(e&&e.preventDefault)e.preventDefault();
-    if(interestBusy||interestDone)return;
-    if((interestHp||"").trim()){
-      try{localStorage.setItem("tl_interest","1")}catch(err){}
-      setInterestDone(true);
-      setInterestErr("");
-      return;
-    }
-    var email=interestEmail.trim().toLowerCase().slice(0,120);
-    var name=interestName.trim().slice(0,60);
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      setInterestErr("Enter a valid email.");
-      return;
-    }
-    setInterestBusy(true);
-    setInterestErr("");
-    fetch("https://mlbtl26-default-rtdb.firebaseio.com/interest.json",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({name:name,email:email,site:"mlbtl26",ts:{".sv":"timestamp"}})
-    }).then(function(r){
-      if(!r.ok)throw new Error("save");
-      try{localStorage.setItem("tl_interest","1")}catch(err){}
-      setInterestDone(true);
-      setInterestBusy(false);
-    }).catch(function(){
-      setInterestBusy(false);
-      setInterestErr("Couldn't save right now. Try again later.");
-    });
-  }
-
   var tabs=[{id:"standings",l:"Standings"},{id:"rosters",l:"Rosters"},{id:"draft",l:"Draft Room"},{id:"rules",l:"Rules"}];
 
   return (
@@ -497,10 +486,10 @@ function App(){
           <div>
             <div style={{color:G,fontSize:11,fontWeight:700,letterSpacing:4,textTransform:"uppercase",marginBottom:4}}>PLAY</div>
             <h1 style={{color:"#fff",fontSize:32,fontWeight:900,margin:0,fontFamily:"'Playfair Display',serif"}}>MLB Team League <span style={{color:G}}>2026</span></h1>
-            <a href="#interest" style={{display:"inline-block",marginTop:6,fontSize:11,fontWeight:600,color:"#ffffff99",letterSpacing:0.3,textDecoration:"underline",textUnderlineOffset:3}}>Get updates</a>
           </div>
           <div style={{color:G,fontSize:12,fontWeight:600,letterSpacing:1,textAlign:"right"}}>
             DEFENDING CHAMP: RIPCITY 👑
+            <div id="tl-join-slot"></div>
             <div style={{fontSize:10,color:"#ffffff80",marginTop:2}}>Est. 2015{" "}<span style={{display:"inline-block",width:8,height:8,borderRadius:"50%",background:live?GR:RD,marginLeft:6,animation:"pulse 2s infinite"}}/><span style={{color:live?"#4CAF50":RD,fontSize:9,fontWeight:700,marginLeft:4}}>{live?"LIVE":""}</span></div>
             <div style={{marginTop:6}}>
               {authUser
@@ -1007,23 +996,6 @@ function App(){
           </div>
         </div>}
 
-        <form id="interest" noValidate onSubmit={submitInterest} style={{position:"relative",maxWidth:440,margin:"28px auto 8px",background:"#fff",border:"1px solid #E5E5E5",borderRadius:12,padding:"16px 16px 18px",scrollMarginTop:16}}>
-          <div style={{fontSize:18,fontWeight:800,color:N,fontFamily:"'Playfair Display',serif"}}>Want in next season?</div>
-          <p style={{fontSize:13,color:GY,lineHeight:1.5,margin:"6px 0 14px"}}>Get updates on new Team League games, the app, and how to join.</p>
-          {interestDone
-            ?<p role="status" style={{fontSize:14,fontWeight:700,color:GR,margin:0}}>You're on the list. Thanks!</p>
-            :<div>
-              <label htmlFor="interest-name" style={{display:"block",fontSize:11,fontWeight:700,color:N,marginBottom:4}}>Name <span style={{fontWeight:500,color:GY}}>(optional)</span></label>
-              <input id="interest-name" name="name" maxLength={60} autoComplete="name" value={interestName} onChange={function(e){setInterestName(e.target.value)}} style={{width:"100%",boxSizing:"border-box",padding:"10px 12px",border:"1px solid #DDD",borderRadius:6,fontSize:14,fontFamily:"'Libre Franklin',sans-serif",marginBottom:12}}/>
-              <label htmlFor="interest-email" style={{display:"block",fontSize:11,fontWeight:700,color:N,marginBottom:4}}>Email</label>
-              <input id="interest-email" name="email" type="email" required maxLength={120} autoComplete="email" inputMode="email" value={interestEmail} onChange={function(e){setInterestEmail(e.target.value)}} style={{width:"100%",boxSizing:"border-box",padding:"10px 12px",border:"1px solid #DDD",borderRadius:6,fontSize:14,fontFamily:"'Libre Franklin',sans-serif"}}/>
-              <label htmlFor="interest-website" aria-hidden="true" style={{position:"absolute",left:-10000,width:1,height:1,overflow:"hidden"}}>Website
-                <input id="interest-website" name="website" tabIndex={-1} autoComplete="off" value={interestHp} onChange={function(e){setInterestHp(e.target.value)}}/>
-              </label>
-              {interestErr?<p role="alert" style={{fontSize:12,color:RD,margin:"10px 0 0"}}>{interestErr}</p>:null}
-              <button type="submit" disabled={interestBusy} style={{display:"block",width:"100%",marginTop:14,background:interestBusy?MG:G,color:interestBusy?"#999":N,border:"none",borderRadius:8,padding:"12px 16px",fontSize:14,fontWeight:800,fontFamily:"'Libre Franklin',sans-serif"}}>Notify me</button>
-            </div>}
-        </form>
       </div>
 
       <div style={{textAlign:"center",padding:"12px 0 16px",fontSize:10,color:GY}}>MLB Team League 2026 - Est. 2015 - $225 Prize Pool - Defending Champ: Ripcity</div>
@@ -1032,5 +1004,97 @@ function App(){
 }
 ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>
+<!-- TL-JOIN-BAR START -->
+<form id="tl-join" class="tl-join" novalidate>
+ <label class="tl-join-label" for="tl-join-email">Join today</label>
+ <input id="tl-join-email" class="tl-join-email" type="email" inputmode="email" maxlength="120" placeholder="Email" autocomplete="email" aria-label="Email" required>
+ <input class="tl-join-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <button class="tl-join-go" type="submit" aria-label="Join">→</button>
+ <p class="tl-join-note" role="status"></p>
+</form>
+<script>
+/* TL-JOIN-BAR START */
+var TL_JOIN={
+ endpoint:"https://mlbtl26-default-rtdb.firebaseio.com/interest.json",
+ site:"mlbtl26",
+ storageKey:"tl_interest",
+ headerSelector:".hdr",
+ mobileMax:640
+};
+(function(){
+ var bar=document.getElementById("tl-join");
+ if(!bar)return;
+ var emailEl=document.getElementById("tl-join-email");
+ var note=bar.querySelector(".tl-join-note");
+ var go=bar.querySelector(".tl-join-go");
+ var honey=bar.querySelector(".tl-join-hp");
+ var mq=window.matchMedia("(max-width:"+TL_JOIN.mobileMax+"px)");
+ function show(kind,text){
+  bar.classList.remove("is-done","is-error","is-invalid");
+  if(kind)bar.classList.add(kind);
+  note.textContent=text||"";
+  place();
+ }
+ function place(){
+  var hdr=document.querySelector(TL_JOIN.headerSelector);
+  if(!hdr)return;
+  var mobile=mq.matches;
+  if(mobile){
+   bar.classList.add("is-mobile");
+   hdr.classList.add("tl-join-pad");
+   var h=bar.offsetHeight||40;
+   var bottom=hdr.getBoundingClientRect().bottom+window.scrollY;
+   bar.style.position="absolute";
+   bar.style.top=(bottom-h)+"px";
+   bar.style.left="0";
+   bar.style.right="0";
+   bar.style.width="100%";
+  }else{
+   bar.classList.remove("is-mobile");
+   hdr.classList.remove("tl-join-pad");
+   var slot=document.getElementById("tl-join-slot");
+   var anchor=slot||hdr;
+   var r=anchor.getBoundingClientRect();
+   bar.style.position="absolute";
+   bar.style.top=(r.top+window.scrollY)+"px";
+   bar.style.left="auto";
+   bar.style.width="auto";
+   bar.style.right=Math.max(0,document.documentElement.clientWidth-r.right)+"px";
+  }
+ }
+ function saved(){try{return localStorage.getItem(TL_JOIN.storageKey)==="1"}catch(e){return false}}
+ if(saved())show("is-done","You're in ✓");
+ emailEl.addEventListener("input",function(){if(bar.classList.contains("is-error")||bar.classList.contains("is-invalid"))show("","");});
+ bar.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(go.disabled||bar.classList.contains("is-done"))return;
+  if(honey&&String(honey.value||"").trim()){show("is-done","You're in ✓");return}
+  var email=String(emailEl.value||"").trim().toLowerCase();
+  if(email.length>120||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show("is-invalid","Enter a valid email.");return}
+  go.disabled=true;
+  fetch(TL_JOIN.endpoint,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name:"",email:email,site:TL_JOIN.site,ts:{".sv":"timestamp"}})
+  }).then(function(res){
+   if(!res.ok)throw new Error("save");
+   try{localStorage.setItem(TL_JOIN.storageKey,"1")}catch(err){}
+   show("is-done","You're in ✓");
+  }).catch(function(){
+   go.disabled=false;
+   show("is-error","Couldn't save right now. Try again later.");
+  });
+ });
+ place();
+ window.addEventListener("resize",place);
+ window.addEventListener("load",place);
+ var root=document.getElementById("root");
+ if(root&&window.MutationObserver){
+  new MutationObserver(place).observe(root,{childList:true,subtree:true});
+ }
+})();
+/* TL-JOIN-BAR END */
+</script>
+<!-- TL-JOIN-BAR END -->
 </body>
 </html>
