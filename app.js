@@ -1082,7 +1082,7 @@ function App() {
   }}>2026 finals locked</span>` : html`<span style=${{
     fontSize: 10,
     color: syncing ? G : GY
-  }}>${syncing ? "Syncing MLB data..." : lastSync ? "Live MLB data - updated " + lastSync : "Live MLB data"}</span>`}
+  }}>${syncing ? "Syncing…" : lastSync ? "MLB · updated " + lastSync : "Live MLB data"}</span>`}
             ${seasonPhase() === "live" && isAdmin && html`<button onClick=${manualSync} disabled=${syncing} style=${{
     background: syncing ? MG : N,
     color: syncing ? "#999" : "#fff",
@@ -1121,7 +1121,7 @@ function App() {
                 <span style=${{
     color: G,
     fontSize: 11
-  }}>TOTAL WINS ACROSS 7 TEAMS</span>
+  }}>7-TEAM WINS</span>
                 <button onClick=${shareStandings} style=${{
     background: G,
     color: N,
@@ -1445,7 +1445,7 @@ function App() {
     padding: 30,
     color: GY,
     fontSize: 12
-  }}>No messages yet. Start the trash talk!</div>`}
+  }}>No messages yet.</div>`}
               ${chatMsgs.map(function (m, i) {
     var t = new Date(m.ts);
     var time = t.toLocaleTimeString([], {
@@ -1895,7 +1895,7 @@ function App() {
     fontWeight: 700,
     color: N,
     marginBottom: 12
-  }}>Ready to draft for 2026?</div>
+  }}>2026 draft</div>
             <div style=${{
     fontSize: 15,
     fontWeight: 700,
@@ -1906,7 +1906,7 @@ function App() {
     fontSize: 13,
     color: GY,
     marginBottom: 24
-  }}>Snake format - 7 rounds - 4 managers - 28 picks</div>
+  }}>Snake · 7 rounds · 4 managers · 28 picks</div>
             <button onClick=${startDraft} style=${{
     background: G,
     color: N,
@@ -2348,11 +2348,11 @@ function App() {
     fontSize: 16,
     fontWeight: 800,
     color: N
-  }}>Draft Complete - Rosters Locked!</div><div style=${{
+  }}>Draft complete. Rosters locked.</div><div style=${{
     fontSize: 13,
     color: GY,
     marginTop: 4
-  }}>All picks are final. Check the Standings and Rosters tabs.</div><div style=${{
+  }}>Picks are final. See Standings and Rosters.</div><div style=${{
     marginTop: 8,
     fontSize: 12,
     color: GY
@@ -2395,7 +2395,7 @@ function App() {
     fontWeight: 700,
     letterSpacing: 4,
     marginBottom: 8
-  }}>OFFICIAL RULEBOOK</div>
+  }}>RULES</div>
               <div style=${{
     fontSize: 26,
     fontWeight: 900,
@@ -2406,7 +2406,7 @@ function App() {
               <div style=${{
     fontSize: 13,
     color: "#ffffff70"
-  }}>Season 12 - Est. 2015 - 4 Managers - 7 Teams - 1 Champion</div>
+  }}>Season 12 · Est. 2015 · 4 managers · 7 teams</div>
             </div>
           </div>
 
@@ -2429,7 +2429,7 @@ function App() {
     fontSize: 12,
     color: GY,
     marginTop: 6
-  }}>No points. No stats. No playoffs. Just wins. The manager with the most combined regular season wins across their 7 teams takes the crown and the cash.</div>
+  }}>No points. No stats. No playoffs. Most regular season wins across 7 teams takes it.</div>
           </div>
 
           
@@ -2442,35 +2442,35 @@ function App() {
             ${[{
     icon: "01",
     title: "THE GAME",
-    items: ["MLB Team League is a season-long competition where 4 managers draft real MLB teams and compete based on total regular season wins.", "Each manager builds a portfolio of 7 MLB teams through a live snake draft.", "From Opening Day (March 25) through the final game of the regular season (September 27), every win your teams earn counts toward your total.", "The manager with the highest combined win total is crowned MLB Team League Champion.", "Now in its 12th season. Established 2015."]
+    items: ["4 managers draft MLB teams. Most regular season wins takes the league.", "Each manager drafts 7 MLB teams in a live snake draft.", "Opening Day (Mar 25) through the last regular season game (Sep 27), every win counts.", "Most combined wins is the champion.", "Season 12. Est. 2015."]
   }, {
     icon: "02",
     title: "THE DRAFT",
-    items: ["Format: Snake draft - 7 rounds, 4 managers, 28 teams drafted.", "2 of 30 MLB teams go undrafted each season.", "Draft order is determined by a one-time randomizer on draft night. Once set, the order is locked permanently.", "Odd rounds (1, 3, 5, 7) follow the set order. Even rounds (2, 4, 6) reverse the order.", "All picks are final. No trades. No drops. No substitutions.", "Manager names must be entered before the draft order is randomized.", "2026 Draft: Completed March 16, 2026."]
+    items: ["Snake draft. 7 rounds, 4 managers, 28 teams.", "2 of 30 MLB teams go undrafted.", "Order is a one-time randomizer on draft night, then locked.", "Odd rounds follow the order. Even rounds reverse it.", "Picks are final. No trades, drops, or substitutions.", "Enter manager names before the order is set.", "2026 draft: March 16, 2026."]
   }, {
     icon: "03",
     title: "SCORING & STANDINGS",
-    items: ["Only MLB regular season wins count. Losses, win percentage, and postseason results have zero impact on standings.", "Each manager's 7 team wins are totaled and ranked against the other managers.", "Standings update in real-time throughout the season.", "Weekly movement arrows track who is rising and falling in the standings.", "Milestone badges are automatically awarded for achievements (Century Club, Sharpshooter, Clean Sweep, etc.)."]
+    items: ["Only regular season wins count. Losses, win percentage, and the postseason do not.", "Each manager's 7 team wins are totaled and ranked.", "Standings update through the season.", "Weekly arrows show who rose or fell.", "Badges include Century Club, Sharpshooter, and Clean Sweep."]
   }, {
     icon: "04",
     title: "TIEBREAKER",
-    items: ["In the event two or more managers are tied in total wins at the end of the regular season, the tiebreaker goes to the manager whose single best-performing team has the most wins.", "Example: If Manager A and Manager B both have 580 wins, but Manager A's best team has 95 wins and Manager B's best team has 91 wins, Manager A wins."]
+    items: ["Tied on total wins: the manager whose best team has the most wins takes it.", "Example: both at 580. Best teams 95 and 91. The 95 wins."]
   }, {
     icon: "05",
     title: "ENTRY & PRIZES",
-    items: ["Entry fee: $75 per manager.", "Breakdown: $50 for the regular season pool + $25 for the World Series pool.", "Total prize pool: $225.", "Regular Season Champion: $150 (most total wins, winner take all).", "World Series: $75 (manager who drafted the WS-winning team).", "Best Single Team: Bragging rights and the Sharpshooter badge."]
+    items: ["Entry: $75.", "$50 regular season pool + $25 World Series pool.", "Prize pool: $225.", "Regular season champ: $150, winner take all.", "World Series: $75 to the manager who drafted the winner.", "Best single team: bragging rights and the Sharpshooter badge."]
   }, {
     icon: "06",
     title: "WORLD SERIES",
-    items: ["The manager who drafted the team that wins the 2026 World Series wins the World Series pool.", "Entry: $25 per manager. Payout: $75 winner-take-all.", "No separate pick required - if your drafted team wins it all, you win automatically.", "If the World Series winner is one of the 2 undrafted teams, all participants are banned from MLB Team League forever. No exceptions. No appeals. Draft wisely."]
+    items: ["Draft the 2026 World Series winner and take the pool.", "$25 in. $75 out, winner take all.", "No extra pick. A drafted team winning is enough.", "If an undrafted team wins the World Series, everyone is banned. No appeals."]
   }, {
     icon: "07",
     title: "COMMISSIONER",
-    items: ["The Commissioner manages the league, updates win/loss records, and resolves any disputes.", "Commissioner has admin access to edit records, undo picks, and save weekly snapshots.", "All admin actions require the commissioner's Google sign-in.", "Commissioner: Mike Rippe (@michaelrippe)"]
+    items: ["The commissioner runs the league, updates records, and settles disputes.", "Admin can edit records, undo picks, and save weekly snapshots.", "Admin actions need the commissioner's Google sign-in.", "Commissioner: Mike Rippe (@michaelrippe)"]
   }, {
     icon: "08",
     title: "LEAGUE HISTORY",
-    items: ["2025 Champion: Rippe (Ripcity) - 603 total wins.", "2025 Runner-up: G$ - 587 wins. Margin: 16 wins.", "2025 Third: Swaggy - 573 wins.", "2025 Fourth: Schoen - 564 wins.", "The league has crowned a champion every year since 2015."]
+    items: ["2025 champ: Rippe (Ripcity), 603 wins.", "2025 runner-up: G$, 587 wins. Margin: 16.", "2025 third: Swaggy, 573 wins.", "2025 fourth: Schoen, 564 wins.", "A champion every year since 2015."]
   }].map(function (section) {
     return html`<div key=${section.title} style=${{
       background: "#fff",
@@ -2533,7 +2533,7 @@ function App() {
     color: "#fff",
     fontSize: 12,
     fontWeight: 700
-  }}>KEY DATES - 2026 SEASON</span></div>
+  }}>2026 DATES</span></div>
             <div style=${{
     padding: "16px 20px",
     display: "grid",
@@ -2617,11 +2617,11 @@ function App() {
     color: "#fff",
     fontSize: 12,
     fontWeight: 700
-  }}>COMING SOON - MORE LEAGUES</span>
+  }}>MORE LEAGUES</span>
               ${isAdmin && html`<span style=${{
     color: G,
     fontSize: 9
-  }}>SIGN UP FOR EARLY ACCESS</span>`}
+  }}>EARLY ACCESS</span>`}
             </div>
             <div style=${{
     padding: "16px 20px"
@@ -2751,7 +2751,7 @@ function App() {
     color: "#fff",
     fontFamily: "'Playfair Display',serif",
     marginBottom: 6
-  }}>Buy the Commissioner a Coffee</div>
+  }}>Coffee for the commissioner</div>
             <a href="https://venmo.com/michaelrippe?txn=pay&amount=1&note=MLB%20Team%20League%20Support" target="_blank" rel="noopener noreferrer" style=${{
     display: "inline-flex",
     alignItems: "center",
@@ -2783,7 +2783,7 @@ function App() {
     padding: "12px 0 16px",
     fontSize: 10,
     color: GY
-  }}>MLB Team League 2026 - Est. 2015 - $225 Prize Pool - Defending Champ: Ripcity</div>
+  }}>MLB Team League 2026 · Est. 2015 · $225 pool · Champ: Ripcity</div>
     </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
