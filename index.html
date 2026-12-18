@@ -68,6 +68,10 @@ h1{font-size:22px!important}
 .division-grid{grid-template-columns:1fr!important}
 .ticker-track{animation-duration:30s}
 }
+.hub-link{display:inline-flex;align-items:center;gap:4px;min-height:24px;margin:0 0 6px;color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:.04em;text-decoration:none;line-height:1}
+.hub-link svg{display:block;flex:none}
+.hub-link:hover{color:#fff}
+.hub-link:focus-visible{outline:2px solid #C9A84C;outline-offset:3px}
 .tabs{position:relative;z-index:7}
 .tabs button{background:transparent;color:#ffffff99;border:none;padding:8px 20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:6px 6px 0 0;font-family:'Libre Franklin',sans-serif;min-height:32px}
 .tabs button.on{background:#C9A84C;color:#1B2A4A}
@@ -126,6 +130,7 @@ h1{font-size:22px!important}
 <div class="hdr" style="background:linear-gradient(270deg,#1B2A4A,#0F1D36,#1B2A4A,#243656);background-size:400% 400%;animation:headerShift 12s ease infinite;padding:16px 32px 12px;position:relative;overflow:hidden">
  <div class="hdr-row" style="display:flex;justify-content:space-between;align-items:flex-end;position:relative">
   <div>
+   <a class="hub-link" href="https://playteamleague.com"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.2 3.7 6 7.5 9.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All Leagues</a>
    <div style="color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;margin-bottom:4px">PLAY</div>
    <h1 style="color:#fff;font-size:32px;font-weight:900;margin:0;font-family:'Playfair Display',serif">MLB Team League <span style="color:#C9A84C">2026</span></h1>
   </div>
@@ -147,7 +152,7 @@ h1{font-size:22px!important}
  <div class="tabs tabs-row" role="tablist" aria-label="League sections">
   <button type="button" role="tab" data-tab="standings" class="on" aria-selected="true">Standings</button>
   <button type="button" role="tab" data-tab="rosters" aria-selected="false">Rosters</button>
-  <button type="button" role="tab" data-tab="draft" aria-selected="false">Draft Room</button>
+  <button type="button" role="tab" data-tab="draft" aria-selected="false">Draft</button>
   <button type="button" role="tab" data-tab="rules" aria-selected="false">Rules</button>
  </div>
 </div>
