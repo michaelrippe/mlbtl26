@@ -2347,7 +2347,7 @@ function App() {
           
           <div style=${{
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
     gap: 16,
     marginBottom: 24
   }}>
@@ -2369,12 +2369,12 @@ function App() {
     items: ["Tied on total wins: the manager whose best team has the most wins takes it.", "Example: both at 580. Best teams 95 and 91. The 95 wins."]
   }, {
     icon: "05",
-    title: "ENTRY & PRIZES",
-    items: ["Entry: $75.", "$50 regular season pool + $25 World Series pool.", "Prize pool: $225.", "Regular season champ: $150, winner take all.", "World Series: $75 to the manager who drafted the winner.", "Best single team: bragging rights and the Sharpshooter badge."]
+    title: "FREE TO PLAY",
+    items: ["No entry fee.", "No prizes.", "The regular season champ takes the league title.", "The manager who drafted the World Series winner takes that side contest.", "Best single team: bragging rights and the Sharpshooter badge."]
   }, {
     icon: "06",
     title: "WORLD SERIES",
-    items: ["Draft the 2026 World Series winner and take the pool.", "$25 in. $75 out, winner take all.", "No extra pick. A drafted team winning is enough.", "If an undrafted team wins the World Series, everyone is banned. No appeals."]
+    items: ["Draft the 2026 World Series winner.", "No extra pick. A drafted team winning is enough.", "If an undrafted team wins the World Series, everyone is banned. No appeals."]
   }, {
     icon: "07",
     title: "COMMISSIONER",
