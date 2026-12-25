@@ -39,6 +39,48 @@ function seasonDayCount(now){
   if(day>total)day=total;
   return {day:day,total:total};
 }
+function seasonProgressPct(records,now){
+  now=now||new Date();
+  var phase=seasonPhase(now);
+  if(phase==="final")return 100;
+  if(phase==="pre")return 0;
+  var gp=0,n=0;
+  if(records){
+    ALL_TEAMS.forEach(function(t){
+      var r=records[t];
+      if(!r)return;
+      gp+=(r.w||0)+(r.l||0);
+      n++;
+    });
+  }
+  if(n&&gp>0)return Math.max(0,Math.min(100,Math.round(gp/(n*162)*100)));
+  var span=SEASON_END-SEASON_START;
+  return Math.max(0,Math.min(100,Math.round(Math.min(1,Math.max(0,(now-SEASON_START)/span))*100)));
+}
+function paintStatusStrip(records,lastSync,syncing){
+  var strip=document.getElementById("status-strip");
+  if(!strip)return;
+  var phase=seasonPhase();
+  var pct=seasonProgressPct(records);
+  strip.setAttribute("data-phase",phase);
+  var dot=document.getElementById("status-dot");
+  if(dot)dot.classList.toggle("live",phase==="live");
+  var label=document.getElementById("status-phase");
+  if(label)label.textContent=phase==="final"?"FINAL · 2026 Season":phase==="live"?"LIVE · 2026":"SOON · 2026";
+  var fill=document.getElementById("status-fill");
+  if(fill)fill.style.width=pct+"%";
+  var pctEl=document.getElementById("status-pct");
+  if(pctEl)pctEl.textContent=pct+"%";
+  var track=strip.querySelector(".status-track");
+  if(track)track.setAttribute("aria-valuenow",String(pct));
+  var time=document.getElementById("status-time");
+  if(!time)return;
+  if(phase==="final")time.textContent="Season Final";
+  else if(phase==="pre")time.textContent="Starts Mar 25";
+  else if(syncing)time.textContent="Syncing…";
+  else if(lastSync)time.textContent="Updated "+lastSync;
+  else time.textContent="Live MLB";
+}
 
 // StatsAPI standings return short team.name values ("D-backs", "Yankees") plus team.id.
 // Full names ("Arizona Diamondbacks") are kept so either form resolves. Ids are authoritative.
@@ -325,6 +367,9 @@ function App() {
     slot.appendChild(bar);
   }, [state]);
   React.useEffect(function () {
+    paintStatusStrip(state && state.records, lastSync, syncing);
+  }, [state, lastSync, syncing]);
+  React.useEffect(function () {
     GAME.on("value", function (snap) {
       if (skip.current) {
         skip.current = false;
@@ -578,10 +623,14 @@ function App() {
         bt = t;
       }
     });
+    var gp = tw + tl;
+    var pace = gp === 0 ? null : seasonPhase() === "final" ? tw : Math.round(tw / gp * 1134);
     return {
       tw: tw,
       tl: tl,
-      pct: tw + tl > 0 ? tw / (tw + tl) : 0,
+      gp: gp,
+      pace: pace,
+      pct: gp > 0 ? tw / gp : 0,
       bt: bt,
       bw: bw,
       avg: (m.teams || []).length > 0 ? tw / (m.teams || []).length : 0
@@ -924,7 +973,7 @@ function App() {
     minHeight: "100vh"
   }}>
       
-      ${ticker.length > 0 && html`<div className="ticker-wrap">
+      ${ticker.length > 0 && document.getElementById("ticker-slot") ? ReactDOM.createPortal(html`<div className="ticker-wrap">
         <div className="ticker-track">
           ${[].concat(ticker, ticker).map(function (g, i) {
     var st = g.status || "";
@@ -951,7 +1000,7 @@ function App() {
             </span>`;
   })}
         </div>
-      </div>`}
+      </div>`, document.getElementById("ticker-slot")) : null}
 
       <div style=${{
     maxWidth: 1100,
@@ -993,103 +1042,7 @@ function App() {
           </div>
 
           
-          ${function () {
-    var now = new Date();
-    var totalDays = seasonLengthDays();
-    var elapsed = Math.min(totalDays, Math.max(0, Math.floor((now - SEASON_START) / 864e5)));
-    var pct = Math.max(0, Math.min(100, Math.round(elapsed / totalDays * 100)));
-    var gamesOf162 = Math.round(pct * 1.62);
-    var started = now >= SEASON_START;
-    var ended = seasonPhase() === "final";
-    var dayLabel = Math.min(totalDays, Math.max(1, elapsed));
-    return html`<div style=${{
-      marginBottom: 24,
-      background: "#fff",
-      borderRadius: 10,
-      padding: "16px 20px",
-      border: "1px solid #E5E5E5"
-    }}>
-              <div style=${{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 10
-    }}>
-                <div style=${{
-      fontSize: 11,
-      fontWeight: 700,
-      color: N,
-      letterSpacing: 1.5
-    }}>SEASON PROGRESS</div>
-                <div style=${{
-      fontSize: 11,
-      color: GY
-    }}>${ended ? "SEASON COMPLETE" : started ? "Day " + dayLabel + " of " + totalDays + " - ~" + gamesOf162 + " of 162 games" : "STARTS MAR 25"}</div>
-              </div>
-              <div style=${{
-      background: "#E5E5E5",
-      borderRadius: 20,
-      height: 12,
-      overflow: "hidden",
-      position: "relative"
-    }}>
-                <div style=${{
-      background: started ? "linear-gradient(90deg," + GR + "," + G + ")" : "#E5E5E5",
-      height: "100%",
-      borderRadius: 20,
-      width: (started ? Math.max(1, pct) : 0) + "%",
-      transition: "width 0.5s ease"
-    }} />
-              </div>
-              <div style=${{
-      display: "flex",
-      justifyContent: "space-between",
-      marginTop: 6
-    }}>
-                <span style=${{
-      fontSize: 9,
-      color: GY
-    }}>Mar 25</span>
-                <span style=${{
-      fontSize: 10,
-      fontWeight: 700,
-      color: started ? GR : GY
-    }}>${started ? (ended ? "100" : pct) + "%" : "0%"}</span>
-                <span style=${{
-      fontSize: 9,
-      color: GY
-    }}>Sep 27</span>
-              </div>
-            </div>`;
-  }()}
-
-          <div style=${{
-    display: "flex",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    gap: 10,
-    marginBottom: 8
-  }}>
-            ${seasonPhase() === "final" ? html`<span style=${{
-    fontSize: 10,
-    color: GY,
-    fontWeight: 700
-  }}>2026 finals locked</span>` : html`<span style=${{
-    fontSize: 10,
-    color: syncing ? G : GY
-  }}>${syncing ? "Syncing…" : lastSync ? "MLB · updated " + lastSync : "Live MLB data"}</span>`}
-            ${seasonPhase() === "live" && isAdmin && html`<button onClick=${manualSync} disabled=${syncing} style=${{
-    background: syncing ? MG : N,
-    color: syncing ? "#999" : "#fff",
-    border: "none",
-    borderRadius: 6,
-    padding: "5px 14px",
-    fontSize: 10,
-    fontWeight: 700,
-    fontFamily: "'Libre Franklin',sans-serif"
-  }}>${syncing ? "..." : "SYNC NOW"}</button>`}
-          </div>
-          <div style=${{
+          <div className="st-wrap" style=${{
     background: "#fff",
     borderRadius: 12,
     overflow: "hidden",
@@ -1117,6 +1070,16 @@ function App() {
     color: G,
     fontSize: 11
   }}>7-TEAM WINS</span>
+                ${seasonPhase() === "live" && isAdmin && html`<button onClick=${manualSync} disabled=${syncing} style=${{
+    background: syncing ? MG : N,
+    color: syncing ? "#999" : "#fff",
+    border: "none",
+    borderRadius: 6,
+    padding: "5px 14px",
+    fontSize: 10,
+    fontWeight: 700,
+    fontFamily: "'Libre Franklin',sans-serif"
+  }}>${syncing ? "..." : "SYNC NOW"}</button>`}
                 <button className="share-btn" onClick=${shareStandings}>SHARE</button>
               </div>
             </div>
@@ -1126,11 +1089,11 @@ function App() {
   }}>
               <thead><tr style=${{
     background: LN
-  }}>${["RK", "", "MANAGER", "WINS", "GB", "BEST TEAM"].map(function (h) {
+  }}>${["RK", "", "MANAGER", "WINS", "Pace", "GB", "BEST TEAM"].map(function (h) {
     return html`<th key=${h || "mv"} scope="col" style=${{
       padding: "10px 16px",
       fontSize: h === "WINS" ? 13 : 10,
-      fontWeight: h === "WINS" ? 800 : 700,
+      fontWeight: h === "WINS" || h === "Pace" ? 800 : 700,
       color: h === "WINS" ? "#27732C" : N,
       letterSpacing: 1.5,
       textAlign: h === "MANAGER" ? "left" : "center"
@@ -1199,6 +1162,12 @@ function App() {
         color: GR,
         fontFamily: "'Playfair Display',serif"
       }}>${m.s.tw}</td>
+                  <td className="pace" style=${{
+        textAlign: "center",
+        fontWeight: 800,
+        fontSize: 16,
+        color: N
+      }}>${m.s.pace == null ? "—" : m.s.pace}</td>
                   <td style=${{
         textAlign: "center",
         color: typeof gb === "number" ? RD : GY,
