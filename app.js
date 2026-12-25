@@ -2695,7 +2695,7 @@ function App() {
     padding: "12px 0 16px",
     fontSize: 10,
     color: GY
-  }}>MLB Team League 2026 · Est. 2015 · $225 pool · Champ: Ripcity</div>
+  }}>MLB Team League 2026 · Est. 2015 · Free to play · Champ: Ripcity</div>
     </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
