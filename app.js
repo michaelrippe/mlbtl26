@@ -6,7 +6,45 @@ var DB=firebase.database(),GAME=DB.ref("game"),AUTH=firebase.auth();
 var ALL_TEAMS=["Angels","Astros","Athletics","Blue Jays","Braves","Brewers","Cardinals","Cubs","Diamondbacks","Dodgers","Giants","Guardians","Mariners","Marlins","Mets","Nationals","Orioles","Padres","Phillies","Pirates","Rangers","Rays","Red Sox","Reds","Rockies","Royals","Tigers","Twins","White Sox","Yankees"];
 var MNAMES=["G$","Swaggy","Gainzy","Ripcity"];
 var MGR_COLORS={"G$":"#2563EB","Swaggy":"#DC2626","Gainzy":"#059669","Ripcity":"#7C3AED"};
-var MGR_EMOJI={"G$":"💰","Swaggy":"😎","Gainzy":"📈","Ripcity":"🔥"};
+var CREST={
+  "G$":{letter:"G",fill:"#000000",ink:"#A5ACAF"},
+  "Ripcity":{letter:"R",fill:"#C4B5E8",ink:"#1A1408"},
+  "Gainzy":{letter:"S",fill:"#D3BC8D",ink:"#1A1A1A"},
+  "Swaggy":{letter:"T",fill:"#FB4F14",ink:"#1A1A1A"}
+};
+function kickoffCT(iso){
+  var d=new Date(iso);
+  if(isNaN(d.getTime()))return "";
+  return d.toLocaleTimeString("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"})+" CT";
+}
+function ownerOf(team,managers){
+  if(!team||!managers)return "";
+  for(var i=0;i<managers.length;i++){
+    var teams=managers[i].teams||[];
+    if(teams.indexOf(team)>=0)return managers[i].name||"";
+  }
+  return "";
+}
+function dailyWinMap(ranked){
+  var out={};
+  if(seasonPhase()!=="live"||!ranked)return out;
+  var today=new Date().toISOString().slice(0,10);
+  var stored=null;
+  try{stored=JSON.parse(localStorage.getItem("mlbtl26-daywins")||"null")}catch(e){stored=null}
+  var current={};
+  ranked.forEach(function(m){current[m.name]=m.s&&m.s.tw||0});
+  var baseline=null;
+  if(stored&&stored.date===today)baseline=stored.baseline||null;
+  else if(stored&&stored.wins)baseline=stored.wins;
+  if(baseline){
+    ranked.forEach(function(m){
+      var delta=(current[m.name]||0)-(baseline[m.name]||0);
+      if(delta>0)out[m.name]=delta;
+    });
+  }
+  try{localStorage.setItem("mlbtl26-daywins",JSON.stringify({date:today,baseline:baseline||current,wins:current}))}catch(e){}
+  return out;
+}
 var TEAM_COLORS={"Angels":"#BA0021","Astros":"#EB6E1F","Athletics":"#003831","Blue Jays":"#134A8E","Braves":"#CE1141","Brewers":"#12284B","Cardinals":"#C41E3A","Cubs":"#0E3386","Diamondbacks":"#A71930","Dodgers":"#005A9C","Giants":"#FD5A1E","Guardians":"#00385D","Mariners":"#0C2C56","Marlins":"#00A3E0","Mets":"#002D72","Nationals":"#AB0003","Orioles":"#DF4601","Padres":"#2F241D","Phillies":"#E81828","Pirates":"#FDB827","Rangers":"#003278","Rays":"#092C5C","Red Sox":"#BD3039","Reds":"#C6011F","Rockies":"#333366","Royals":"#004687","Tigers":"#0C2340","Twins":"#002B5C","White Sox":"#27251F","Yankees":"#003087"};
 var LOGOS={"Angels":"https://a.espncdn.com/i/teamlogos/mlb/500/laa.png","Astros":"https://a.espncdn.com/i/teamlogos/mlb/500/hou.png","Athletics":"https://a.espncdn.com/i/teamlogos/mlb/500/oak.png","Blue Jays":"https://a.espncdn.com/i/teamlogos/mlb/500/tor.png","Braves":"https://a.espncdn.com/i/teamlogos/mlb/500/atl.png","Brewers":"https://a.espncdn.com/i/teamlogos/mlb/500/mil.png","Cardinals":"https://a.espncdn.com/i/teamlogos/mlb/500/stl.png","Cubs":"https://a.espncdn.com/i/teamlogos/mlb/500/chc.png","Diamondbacks":"https://a.espncdn.com/i/teamlogos/mlb/500/ari.png","Dodgers":"https://a.espncdn.com/i/teamlogos/mlb/500/lad.png","Giants":"https://a.espncdn.com/i/teamlogos/mlb/500/sf.png","Guardians":"https://a.espncdn.com/i/teamlogos/mlb/500/cle.png","Mariners":"https://a.espncdn.com/i/teamlogos/mlb/500/sea.png","Marlins":"https://a.espncdn.com/i/teamlogos/mlb/500/mia.png","Mets":"https://a.espncdn.com/i/teamlogos/mlb/500/nym.png","Nationals":"https://a.espncdn.com/i/teamlogos/mlb/500/wsh.png","Orioles":"https://a.espncdn.com/i/teamlogos/mlb/500/bal.png","Padres":"https://a.espncdn.com/i/teamlogos/mlb/500/sd.png","Phillies":"https://a.espncdn.com/i/teamlogos/mlb/500/phi.png","Pirates":"https://a.espncdn.com/i/teamlogos/mlb/500/pit.png","Rangers":"https://a.espncdn.com/i/teamlogos/mlb/500/tex.png","Rays":"https://a.espncdn.com/i/teamlogos/mlb/500/tb.png","Red Sox":"https://a.espncdn.com/i/teamlogos/mlb/500/bos.png","Reds":"https://a.espncdn.com/i/teamlogos/mlb/500/cin.png","Rockies":"https://a.espncdn.com/i/teamlogos/mlb/500/col.png","Royals":"https://a.espncdn.com/i/teamlogos/mlb/500/kc.png","Tigers":"https://a.espncdn.com/i/teamlogos/mlb/500/det.png","Twins":"https://a.espncdn.com/i/teamlogos/mlb/500/min.png","White Sox":"https://a.espncdn.com/i/teamlogos/mlb/500/chw.png","Yankees":"https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png"};
 function toArr(v){if(!v)return[];if(Array.isArray(v))return v;return Object.values(v)}
@@ -164,6 +202,18 @@ function loadHtml2Canvas(){
 }
 
 var html=htm.bind(React.createElement);
+function Crest(p){
+  var c=CREST[p.name];
+  if(!c)return null;
+  var sz=p.sz||18,h=Math.round(sz*1.12);
+  return html`<span className="crest" role="img" aria-label=${p.name} style=${{width:sz,height:h,color:c.ink}}>
+    <svg viewBox="0 0 64 72" width=${sz} height=${h} aria-hidden="true">
+      <path d="M32 2 L58 14 V38 C58 54 46 66 32 70 C18 66 6 54 6 38 V14 Z" fill=${c.fill}></path>
+      <path d="M32 8 L52 18 V38 C52 51 43 61 32 64 C21 61 12 51 12 38 V18 Z" fill="none" stroke=${c.ink} strokeOpacity="0.55" strokeWidth="2"></path>
+    </svg>
+    <span className="crest-mono" style=${{fontSize:Math.max(10,Math.round(sz*0.46))}}>${c.letter}</span>
+  </span>`;
+}
 function App() {
   const [state, setState] = React.useState(null);
   const [tab, setTabState] = React.useState(function () {
@@ -188,6 +238,8 @@ function App() {
   const [lastSync, setLastSync] = React.useState("");
   const [syncing, setSyncing] = React.useState(false);
   const [ticker, setTicker] = React.useState([]);
+  const [tickPaused, setTickPaused] = React.useState(false);
+  const [focusMgr, setFocusMgr] = React.useState("All");
   const [signName, setSignName] = React.useState("");
   const [signEmail, setSignEmail] = React.useState("");
   const [signLeagues, setSignLeagues] = React.useState([]);
@@ -537,13 +589,20 @@ function App() {
             var home = c.competitors.find(function (t) {
               return t.homeAway === "home";
             });
-            var status = ev.status && ev.status.type ? ev.status.type.shortDetail : "";
+            var st = ev.status && ev.status.type ? ev.status.type : {};
+            var pre = st.state === "pre";
+            var awayName = away ? resolveMLBTeam(away.team) || away.team.shortDisplayName : "";
+            var homeName = home ? resolveMLBTeam(home.team) || home.team.shortDisplayName : "";
             return {
-              away: away ? away.team.shortDisplayName : "",
-              awayScore: away ? away.score : "",
-              home: home ? home.team.shortDisplayName : "",
-              homeScore: home ? home.score : "",
-              status: status
+              id: String(ev.id || ""),
+              away: awayName,
+              awayScore: pre ? "" : away && away.score != null ? String(away.score) : "",
+              home: homeName,
+              homeScore: pre ? "" : home && home.score != null ? String(home.score) : "",
+              showScore: !pre,
+              status: pre ? kickoffCT(ev.date) : st.shortDetail || "",
+              live: st.state === "in",
+              date: ev.date || ""
             };
           }).filter(Boolean);
           setTicker(scores);
@@ -975,31 +1034,38 @@ function App() {
     minHeight: "100vh"
   }}>
       
-      ${ticker.length > 0 && document.getElementById("ticker-slot") ? ReactDOM.createPortal(html`<div className="ticker-wrap">
+      ${ticker.length > 0 && document.getElementById("ticker-slot") ? ReactDOM.createPortal(html`<div className=${"ticker-wrap" + (tickPaused ? " is-paused" : "")} role="region" aria-label="MLB scoreboard" onPointerDown=${function (e) {
+    if (e.pointerType === "touch") setTickPaused(true);
+  }} onPointerUp=${function (e) {
+    if (e.pointerType === "touch") setTickPaused(false);
+  }} onPointerCancel=${function () {
+    setTickPaused(false);
+  }}>
         <div className="ticker-track">
-          ${[].concat(ticker, ticker).map(function (g, i) {
-    var st = g.status || "";
-    var isLive = st.indexOf("Top") > -1 || st.indexOf("Bot") > -1 || st.indexOf("Mid") > -1 || st.indexOf("End") > -1;
-    return html`<span key=${i} style=${{
-      fontSize: 11,
-      color: isLive ? "#4CAF50" : "#ffffff90",
-      fontWeight: isLive ? 700 : 400
-    }}>
-              ${g.away || ""} <span style=${{
-      fontWeight: 700,
-      color: "#fff"
-    }}>${g.awayScore || "0"}</span>
-              ${" - "}
-              <span style=${{
-      fontWeight: 700,
-      color: "#fff"
-    }}>${g.homeScore || "0"}</span> ${g.home || ""}
-              <span style=${{
-      color: isLive ? "#4CAF50" : "#ffffff50",
-      fontSize: 9,
-      marginLeft: 6
-    }}>${st}</span>
+          ${(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? ticker : [].concat(ticker, ticker)).map(function (g, i) {
+    var awayOwner = ownerOf(g.away, mg);
+    var homeOwner = ownerOf(g.home, mg);
+    var shared = awayOwner && awayOwner === homeOwner;
+    function side(which) {
+      var owner = which === "away" ? awayOwner : homeOwner;
+      var name = which === "away" ? g.away : g.home;
+      var score = which === "away" ? g.awayScore : g.homeScore;
+      var crest = owner && !shared && CREST[owner];
+      var logo = LOGOS[name] ? LOGOS[name].replace("/500/", "/500/") : "";
+      return html`<span className=${"tick-side" + (crest ? " is-owned" : "")} style=${crest ? {
+        "--crest": crest.fill
+      } : {}}>
+              ${logo ? html`<img className="team-logo" src=${logo + (logo.indexOf("?") >= 0 ? "&" : "?") + "w=40&h=40"} alt="" width="20" height="20" />` : null}
+              <span>${name}</span>
+              ${g.showScore ? html`<span className="tick-score">${score}</span>` : null}
+              ${crest ? html`<${Crest} name=${owner} sz=${16} />` : null}
             </span>`;
+    }
+    return html`<span key=${(g.id || i) + "-" + i} className=${"ticker-item" + (g.live ? " live" : "")}>
+            ${side("away")}<span className="tick-at">@</span>${side("home")}
+            ${shared ? html`<${Crest} name=${awayOwner} sz=${16} />` : null}
+            <span className="tick-status">${g.status}</span>
+          </span>`;
   })}
         </div>
       </div>`, document.getElementById("ticker-slot")) : null}
@@ -1007,6 +1073,60 @@ function App() {
       <div className="cnt">
 
         ${tab === "standings" && html`<div>
+          <div className="mgr-filter" role="group" aria-label="Manager filter">
+            <button type="button" className=${focusMgr === "All" ? "on" : ""} onClick=${function () {
+    setFocusMgr("All");
+  }}>All</button>
+            ${dR.map(function (m) {
+    return html`<button type="button" key=${m.name} className=${focusMgr === m.name ? "on" : ""} onClick=${function () {
+      setFocusMgr(m.name);
+    }}><${Crest} name=${m.name} sz=${16} />${m.name}</button>`;
+  })}
+          </div>
+          ${focusMgr !== "All" && html`<div className="focus-panel">
+            <div style=${{
+    fontSize: 12,
+    fontWeight: 800,
+    marginBottom: 8,
+    display: "flex",
+    alignItems: "center",
+    gap: 8
+  }}><${Crest} name=${focusMgr} sz=${18} />${seasonPhase() === "live" ? "Today's Games" : "Season highlight"} · ${focusMgr}</div>
+            ${seasonPhase() === "live" ? function () {
+    var picked = dR.find(function (m) {
+      return m.name === focusMgr;
+    });
+    var teams = picked && picked.teams || [];
+    var games = ticker.filter(function (g) {
+      return teams.indexOf(g.away) >= 0 || teams.indexOf(g.home) >= 0;
+    });
+    if (!games.length) return html`<div style=${{
+      fontSize: 13,
+      color: GY
+    }}>No games for this manager today.</div>`;
+    return games.map(function (g) {
+      return html`<div key=${g.id || g.away + g.home} style=${{
+        fontSize: 13,
+        padding: "4px 0"
+      }}>${g.away}${g.showScore ? " " + g.awayScore : ""} @ ${g.home}${g.showScore ? " " + g.homeScore : ""} · ${g.status}</div>`;
+    });
+  }() : function () {
+    var picked = dR.find(function (m) {
+      return m.name === focusMgr;
+    });
+    if (!picked) return null;
+    return html`<div style=${{
+      fontSize: 13,
+      color: INK
+    }}>${picked.s.tw} wins · ${(picked.teams || []).map(function (t) {
+      var r = rc[t] || {
+        w: 0,
+        l: 0
+      };
+      return t + " " + r.w + "-" + r.l;
+    }).join(" · ")}</div>`;
+  }()}
+          </div>`}
           <div className="st-wrap" style=${{
     background: "#fff",
     borderRadius: 8,
@@ -1054,8 +1174,8 @@ function App() {
   }}>
               <thead><tr style=${{
     background: LN
-  }}>${["#", "", "MGR", "WINS", "PACE", "GB", "BEST TEAM"].map(function (h) {
-    return html`<th key=${h || "mv"} scope="col" style=${{
+  }}>${["#", "MGR", "MOVE", "WINS", "PACE", "GB"].map(function (h) {
+    return html`<th key=${h} scope="col" style=${{
       padding: "10px 12px",
       fontSize: 11,
       fontWeight: 800,
@@ -1063,7 +1183,7 @@ function App() {
       letterSpacing: "0.06em",
       textTransform: "uppercase",
       textAlign: h === "MGR" ? "left" : "center"
-    }}>${h === "" ? html`<span className="vh">Movement</span>` : h}</th>`;
+    }}>${h}</th>`;
   })}</tr></thead>
               <tbody>${function () {
     // Calculate tied rankings
@@ -1077,12 +1197,14 @@ function App() {
       }
       currentRank = i + 2;
     });
+    var dayWins = dailyWinMap(dR);
+    var liveMove = seasonPhase() === "live";
     return dR.map(function (m, i) {
       var gb = ranks[i] === 1 ? "-" : top - m.s.tw;
-      var mv = getMv(m.name, i + 1);
-      var mvE = mv === null ? "" : mv > 0 ? html`<span className="mu">${"▲"}${mv}</span>` : mv < 0 ? html`<span className="md">${"▼"}${Math.abs(mv)}</span>` : html`<span className="ms">-</span>`;
+      var mv = liveMove ? getMv(m.name, i + 1) : null;
+      var mvE = !liveMove || mv === null ? html`<span className="ms">—</span>` : mv > 0 ? html`<span className="mu">${"▲"}${mv}</span>` : mv < 0 ? html`<span className="md">${"▼"}${Math.abs(mv)}</span>` : html`<span className="ms">—</span>`;
       var isTied = i > 0 && m.s.tw === dR[i - 1].s.tw || i < dR.length - 1 && m.s.tw === dR[i + 1].s.tw;
-      return html`<tr key=${m.name || i} className=${ranks[i] === 1 && m.s.tw > 0 ? "gold-row" : ""} style=${{
+      return html`<tr key=${m.name || i} className=${(ranks[i] === 1 && m.s.tw > 0 ? "gold-row" : "") + (focusMgr === m.name ? " is-focus" : "")} style=${{
         background: ranks[i] === 1 ? LG : i % 2 === 0 ? "#FAFAFA" : "#fff"
       }}>
                   <td style=${{
@@ -1094,10 +1216,6 @@ function App() {
         fontFamily: "'Playfair Display',Georgia,serif"
       }}>${isTied ? "T" + ranks[i] : ranks[i]}</td>
                   <td style=${{
-        textAlign: "center",
-        padding: "4px 2px"
-      }}>${mvE}</td>
-                  <td style=${{
         padding: "8px 12px",
         fontWeight: 700,
         fontSize: 15,
@@ -1108,26 +1226,21 @@ function App() {
         alignItems: "center",
         gap: 8
       }}>
-                      <span style=${{
-        width: 24,
-        height: 24,
-        borderRadius: "50%",
-        background: MGR_COLORS[m.name] || GY,
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: 12
-      }}>${MGR_EMOJI[m.name] || ""}</span>
+                      <${Crest} name=${m.name} sz=${22} />
                       ${m.name || "-"}${m.name === "Ripcity" ? " 👑" : ""}
                     </span>
                   </td>
+                  <td style=${{
+        textAlign: "center",
+        padding: "4px 2px"
+      }}>${mvE}</td>
                   <td style=${{
         textAlign: "center",
         fontWeight: 900,
         fontSize: 22,
         color: GR,
         fontFamily: "'Playfair Display',Georgia,serif"
-      }}>${m.s.tw}</td>
+      }}>${m.s.tw}${dayWins[m.name] ? html`<span className="win-pill">+${dayWins[m.name]}</span>` : null}</td>
                   <td className="pace" style=${{
         textAlign: "center",
         fontWeight: 800,
@@ -1140,12 +1253,6 @@ function App() {
         fontWeight: 700,
         fontSize: 15
       }}>${gb}</td>
-                  <td style=${{
-        textAlign: "center",
-        fontSize: 13,
-        fontWeight: 600,
-        color: INK
-      }}>${m.s.bt ? teamL(m.s.bt, 16) : ""}${m.s.bw > 0 ? " (" + m.s.bw + "W)" : ""}</td>
                 </tr>`;
     });
   }()}</tbody>
@@ -1487,16 +1594,7 @@ function App() {
       alignItems: "center",
       gap: 8
     }}>
-                  <span style=${{
-      width: 22,
-      height: 22,
-      borderRadius: "50%",
-      background: mColor,
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: 11
-    }}>${MGR_EMOJI[m.name] || ""}</span>
+                      <${Crest} name=${m.name} sz=${20} />
                   <span style=${{
       color: "#fff",
       fontWeight: 700,
@@ -2695,7 +2793,7 @@ function App() {
     padding: "12px 0 16px",
     fontSize: 10,
     color: GY
-  }}>MLB Team League 2026 · Est. 2015 · Free to play · Champ: Ripcity</div>
+  }}>Team League · playteamleague.com · Live via ESPN</div>
     </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
