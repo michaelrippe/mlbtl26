@@ -202,7 +202,7 @@ function App() {
     if (!standingsRef.current) return;
     loadHtml2Canvas().then(function (html2canvas) {
       return html2canvas(standingsRef.current, {
-        backgroundColor: "#F7F6F3",
+        backgroundColor: "#f4f1ea",
         scale: 2
       });
     }).then(function (canvas) {
@@ -234,7 +234,7 @@ function App() {
     setTimeout(function () {
       loadHtml2Canvas().then(function (html2canvas) {
         return html2canvas(draftResultsRef.current, {
-          backgroundColor: "#F7F6F3",
+          backgroundColor: "#f4f1ea",
           scale: 2
         });
       }).then(function (canvas) {
@@ -263,12 +263,13 @@ function App() {
   const isAdmin = !!(authUser && authUser.uid === ADMIN_UID);
   adminRef.current = isAdmin;
   const N = "#1B2A4A",
+    INK = "#111111",
     G = "#C9A84C",
     LG = "#FFF8E7",
-    LN = "#E8EDF4",
+    LN = "#f4f1ea",
     GR = "#2E7D32",
     RD = "#C62828",
-    GY = "#565E6C",
+    GY = "#5a554c",
     MG = "#D1D5DB";
   function signInGoogle() {
     var provider = new firebase.auth.GoogleAuthProvider();
@@ -589,7 +590,7 @@ function App() {
     alignItems: "center",
     height: "100vh",
     fontSize: 24,
-    color: N
+    color: INK
   }}>Loading...</div>`;
   var mg = state.managers,
     rc = state.records,
@@ -968,8 +969,9 @@ function App() {
     l: "Rules"
   }];
   return html`<div style=${{
-    fontFamily: "'Libre Franklin',sans-serif",
-    background: "#F7F6F3",
+    fontFamily: "'Libre Franklin',-apple-system,BlinkMacSystemFont,sans-serif",
+    background: "#f4f1ea",
+    color: INK,
     minHeight: "100vh"
   }}>
       
@@ -1002,51 +1004,14 @@ function App() {
         </div>
       </div>`, document.getElementById("ticker-slot")) : null}
 
-      <div style=${{
-    maxWidth: 1100,
-    margin: "0 auto",
-    padding: "12px 16px"
-  }}>
+      <div className="cnt">
 
         ${tab === "standings" && html`<div>
-          <div className="prize-row" style=${{
-    display: "flex",
-    gap: 12,
-    marginBottom: 24,
-    flexWrap: "wrap"
-  }}>
-            ${[["Reg Season", "$150", "$50 entry"], ["World Series", "$75", "$25 entry"], ["Best Team", "\uD83C\uDFC6", "Bragging Rights"]].map(function (x) {
-    return html`<div key=${x[0]} className="glass" style=${{
-      flex: 1,
-      minWidth: 180,
-      borderRadius: 10,
-      padding: "16px 20px"
-    }}><div style=${{
-      fontSize: 11,
-      color: GY,
-      fontWeight: 600,
-      letterSpacing: 1,
-      textTransform: "uppercase"
-    }}>${x[0]}</div><div style=${{
-      fontSize: 28,
-      fontWeight: 900,
-      color: N,
-      fontFamily: "'Playfair Display',serif",
-      marginTop: 4
-    }}>${x[1]}</div><div style=${{
-      fontSize: 11,
-      color: GY,
-      marginTop: 2
-    }}>${x[2]}</div></div>`;
-  })}
-          </div>
-
-          
           <div className="st-wrap" style=${{
     background: "#fff",
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: "hidden",
-    border: "1px solid #E5E5E5",
+    border: "1px solid #e7e1d4",
     overflowX: "auto"
   }} ref=${standingsRef}>
             <div style=${{
@@ -1089,14 +1054,15 @@ function App() {
   }}>
               <thead><tr style=${{
     background: LN
-  }}>${["RK", "", "MANAGER", "WINS", "Pace", "GB", "BEST TEAM"].map(function (h) {
+  }}>${["#", "", "MGR", "WINS", "PACE", "GB", "BEST TEAM"].map(function (h) {
     return html`<th key=${h || "mv"} scope="col" style=${{
-      padding: "10px 16px",
-      fontSize: h === "WINS" ? 13 : 10,
-      fontWeight: h === "WINS" || h === "Pace" ? 800 : 700,
-      color: h === "WINS" ? "#27732C" : N,
-      letterSpacing: 1.5,
-      textAlign: h === "MANAGER" ? "left" : "center"
+      padding: "10px 12px",
+      fontSize: 11,
+      fontWeight: 800,
+      color: h === "WINS" ? "#27732C" : INK,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      textAlign: h === "MGR" ? "left" : "center"
     }}>${h === "" ? html`<span className="vh">Movement</span>` : h}</th>`;
   })}</tr></thead>
               <tbody>${function () {
@@ -1120,22 +1086,22 @@ function App() {
         background: ranks[i] === 1 ? LG : i % 2 === 0 ? "#FAFAFA" : "#fff"
       }}>
                   <td style=${{
-        padding: "14px 16px",
+        padding: "8px 12px",
         textAlign: "center",
         fontWeight: 800,
         fontSize: 18,
-        color: ranks[i] === 1 ? G : N,
-        fontFamily: "'Playfair Display',serif"
+        color: ranks[i] === 1 ? N : INK,
+        fontFamily: "'Playfair Display',Georgia,serif"
       }}>${isTied ? "T" + ranks[i] : ranks[i]}</td>
                   <td style=${{
         textAlign: "center",
         padding: "4px 2px"
       }}>${mvE}</td>
                   <td style=${{
-        padding: "14px 16px",
+        padding: "8px 12px",
         fontWeight: 700,
         fontSize: 15,
-        color: N
+        color: INK
       }}>
                     <span style=${{
         display: "inline-flex",
@@ -1158,15 +1124,15 @@ function App() {
                   <td style=${{
         textAlign: "center",
         fontWeight: 900,
-        fontSize: 24,
+        fontSize: 22,
         color: GR,
-        fontFamily: "'Playfair Display',serif"
+        fontFamily: "'Playfair Display',Georgia,serif"
       }}>${m.s.tw}</td>
                   <td className="pace" style=${{
         textAlign: "center",
         fontWeight: 800,
         fontSize: 16,
-        color: N
+        color: INK
       }}>${m.s.pace == null ? "—" : m.s.pace}</td>
                   <td style=${{
         textAlign: "center",
@@ -1178,7 +1144,7 @@ function App() {
         textAlign: "center",
         fontSize: 13,
         fontWeight: 600,
-        color: N
+        color: INK
       }}>${m.s.bt ? teamL(m.s.bt, 16) : ""}${m.s.bw > 0 ? " (" + m.s.bw + "W)" : ""}</td>
                 </tr>`;
     });
@@ -1190,9 +1156,9 @@ function App() {
   }) && html`<div style=${{
     marginTop: 24,
     background: "#fff",
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: "hidden",
-    border: "1px solid #E5E5E5"
+    border: "1px solid #e7e1d4"
   }}>
             <div style=${{
     background: N,
@@ -1212,14 +1178,13 @@ function App() {
     var mb = badges[m.name] || [];
     if (mb.length === 0) return null;
     return html`<div key=${m.name} style=${{
-      padding: "12px 16px",
-      background: i === 0 ? LG : "#FAFAFA",
-      borderRadius: 8,
-      border: "1px solid #E5E5E5"
+      padding: "12px 0",
+      background: "transparent",
+      borderBottom: "1px solid #e7e1d4"
     }}><div style=${{
       fontSize: 13,
       fontWeight: 700,
-      color: N,
+      color: INK,
       marginBottom: 8
     }}>${m.name}</div>${mb.map(function (b, bi) {
       return html`<div key=${bi} style=${{
@@ -1233,12 +1198,12 @@ function App() {
           </div>`}
 
           
-          <div style=${{
+          <div className="hist-wrap" style=${{
     marginTop: 24,
     background: "#fff",
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: "hidden",
-    border: "1px solid #E5E5E5"
+    border: "1px solid #e7e1d4"
   }}>
             <div style=${{
     background: N,
@@ -1257,21 +1222,22 @@ function App() {
     fontSize: 11
   }}>FINAL STANDINGS</span>
             </div>
-            <table style=${{
+            <table className="hist-table" style=${{
     width: "100%",
     borderCollapse: "collapse"
   }}>
               <thead><tr style=${{
     background: LN
   }}>
-                ${["RK", "MANAGER", "WINS", "BEST TEAM", "ROSTER"].map(function (h) {
+                ${["#", "MGR", "WINS", "BEST TEAM", "ROSTER"].map(function (h) {
     return html`<th scope="col" key=${h} style=${{
-      padding: "10px 16px",
-      fontSize: 10,
-      fontWeight: 700,
-      color: N,
-      letterSpacing: 1.5,
-      textAlign: h === "MANAGER" || h === "ROSTER" ? "left" : "center"
+      padding: "10px 12px",
+      fontSize: 11,
+      fontWeight: 800,
+      color: INK,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      textAlign: h === "MGR" || h === "ROSTER" ? "left" : "center"
     }}>${h}</th>`;
   })}
               </tr></thead>
@@ -1313,14 +1279,14 @@ function App() {
       textAlign: "center",
       fontWeight: 800,
       fontSize: 18,
-      color: m.rk === 1 ? G : N,
+      color: m.rk === 1 ? N : INK,
       fontFamily: "'Playfair Display',serif"
     }}>${m.rk}</td>
                   <td style=${{
       padding: "12px 16px",
       fontWeight: 700,
       fontSize: 15,
-      color: N
+      color: INK
     }}>${m.name}${m.rk === 1 ? " \uD83C\uDFC6" : ""}</td>
                   <td style=${{
       textAlign: "center",
@@ -1333,7 +1299,7 @@ function App() {
       textAlign: "center",
       fontSize: 12,
       fontWeight: 600,
-      color: N
+      color: INK
     }}>${m.best}</td>
                   <td style=${{
       padding: "12px 16px",
@@ -1354,7 +1320,7 @@ function App() {
   }}>
               <span style=${{
     fontSize: 11,
-    color: N,
+    color: INK,
     fontWeight: 600
   }}>Undrafted: White Sox (60W), Rockies (43W)</span>
               <span style=${{
@@ -1368,9 +1334,9 @@ function App() {
           <div style=${{
     marginTop: 24,
     background: "#fff",
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: "hidden",
-    border: "1px solid #E5E5E5"
+    border: "1px solid #e7e1d4"
   }}>
             <div style=${{
     background: N,
@@ -1422,7 +1388,7 @@ function App() {
                     <span style=${{
       fontSize: 13,
       fontWeight: 700,
-      color: N
+      color: INK
     }}>${m.name}</span>
                     <span style=${{
       fontSize: 9,
@@ -1439,7 +1405,7 @@ function App() {
             </div>
             ${isAdmin && html`<div style=${{
     padding: "10px 16px",
-    borderTop: "1px solid #E5E5E5"
+    borderTop: "1px solid #e7e1d4"
   }}>
               ${!chatName.trim() ? html`<div style=${{
     display: "flex",
@@ -1479,7 +1445,7 @@ function App() {
   }} />
                   <button onClick=${sendChat} style=${{
     background: G,
-    color: N,
+    color: INK,
     border: "none",
     borderRadius: 6,
     padding: "8px 16px",
@@ -1506,7 +1472,7 @@ function App() {
       background: "#fff",
       borderRadius: 10,
       overflow: "hidden",
-      border: "1px solid #E5E5E5",
+      border: "1px solid #e7e1d4",
       borderTop: "3px solid " + mColor
     }}>
               <div style=${{
@@ -1558,7 +1524,7 @@ function App() {
       padding: "6px 12px",
       fontSize: 9,
       fontWeight: 700,
-      color: N,
+      color: INK,
       textAlign: "left"
     }}>TEAM</th><th scope="col" style=${{
       padding: "6px 8px",
@@ -1581,7 +1547,7 @@ function App() {
       }}><td style=${{
         padding: "7px 12px",
         fontSize: 12,
-        color: N
+        color: INK
       }}>${teamL(t, 16)}</td><td style=${{
         textAlign: "center",
         fontSize: 15,
@@ -1595,7 +1561,7 @@ function App() {
       padding: "8px 12px",
       fontWeight: 700,
       fontSize: 11,
-      color: N
+      color: INK
     }}>TOTAL WINS</td><td style=${{
       textAlign: "center",
       fontWeight: 900,
@@ -1618,7 +1584,7 @@ function App() {
             <div style=${{
     fontSize: 11,
     fontWeight: 700,
-    color: N,
+    color: INK,
     letterSpacing: 1.5
   }}>MLB STANDINGS BY DIVISION</div>
             <div style=${{
@@ -1668,7 +1634,7 @@ function App() {
       background: "#fff",
       borderRadius: 10,
       overflow: "hidden",
-      border: "1px solid #E5E5E5"
+      border: "1px solid #e7e1d4"
     }}>
                 <div style=${{
       background: N,
@@ -1698,7 +1664,7 @@ function App() {
       padding: "6px 10px",
       fontSize: 8,
       fontWeight: 700,
-      color: N,
+      color: INK,
       textAlign: "left",
       letterSpacing: 1
     }}>TEAM</th>
@@ -1720,7 +1686,7 @@ function App() {
       padding: "6px 10px",
       fontSize: 8,
       fontWeight: 700,
-      color: N,
+      color: INK,
       textAlign: "left"
     }}>OWNER</th>
                   </tr></thead>
@@ -1743,7 +1709,7 @@ function App() {
         padding: "6px 10px",
         fontWeight: 600,
         fontSize: 11,
-        color: N
+        color: INK
       }}>${teamL(t, 14)}</td>
                         <td style=${{
         textAlign: "center",
@@ -1848,7 +1814,7 @@ function App() {
             <div style=${{
     fontSize: 18,
     fontWeight: 700,
-    color: N,
+    color: INK,
     marginBottom: 12
   }}>2026 draft</div>
             <div style=${{
@@ -1864,7 +1830,7 @@ function App() {
   }}>Snake · 7 rounds · 4 managers · 28 picks</div>
             <button onClick=${startDraft} style=${{
     background: G,
-    color: N,
+    color: INK,
     border: "none",
     padding: "14px 36px",
     fontSize: 14,
@@ -1878,7 +1844,7 @@ function App() {
     background: "#fff",
     borderRadius: 10,
     overflow: "hidden",
-    border: "1px solid #E5E5E5"
+    border: "1px solid #e7e1d4"
   }}>
               <div style=${{
     background: N,
@@ -1921,14 +1887,14 @@ function App() {
     padding: "8px",
     fontSize: 9,
     fontWeight: 700,
-    color: N,
+    color: INK,
     width: 36
   }}>RD</th>${dor.map(function (mIdx, pos) {
     return html`<th scope="col" key=${pos} style=${{
       padding: "8px 12px",
       fontSize: 11,
       fontWeight: 700,
-      color: N
+      color: INK
     }}>${mg[mIdx] ? mg[mIdx].name : dmg[mIdx] || "Mgr " + (mIdx + 1)}<div style=${{
       fontSize: 8,
       color: G,
@@ -1947,7 +1913,7 @@ function App() {
                       <td style=${{
         textAlign: "center",
         fontWeight: 800,
-        color: N,
+        color: INK,
         fontSize: 12,
         padding: 8,
         background: LN
@@ -1976,7 +1942,7 @@ function App() {
   }}>
                 <span style=${{
     fontSize: 11,
-    color: N,
+    color: INK,
     fontWeight: 600
   }}>Undrafted: ${ALL_TEAMS.filter(function (t) {
     return !taken.includes(t);
@@ -1989,13 +1955,13 @@ function App() {
               ${shareCaption !== null && html`<div style=${{
     padding: "10px 20px",
     background: "#fff",
-    borderTop: "1px solid #E5E5E5",
+    borderTop: "1px solid #e7e1d4",
     textAlign: "center"
   }}>
                 <div style=${{
     fontSize: 13,
     fontWeight: 700,
-    color: N,
+    color: INK,
     fontStyle: "italic"
   }}>${shareCaption || ""}</div>
               </div>`}
@@ -2045,7 +2011,7 @@ function App() {
       borderRadius: 6,
       fontSize: 13,
       fontWeight: 600,
-      color: N,
+      color: INK,
       boxSizing: "border-box",
       background: nlk ? "#F3F3F3" : cur === i && dor ? LG : "#fff",
       fontFamily: "'Libre Franklin',sans-serif",
@@ -2057,8 +2023,8 @@ function App() {
     textAlign: "center",
     padding: 32,
     background: "#fff",
-    borderRadius: 12,
-    border: "1px solid #E5E5E5",
+    borderRadius: 8,
+    border: "1px solid #e7e1d4",
     marginBottom: 20
   }}>
               ${shuffled ? html`<div style=${{
@@ -2098,7 +2064,7 @@ function App() {
   }}>${"🎲"}</div><div style=${{
     fontSize: 16,
     fontWeight: 700,
-    color: N,
+    color: INK,
     marginBottom: 4
   }}>Draft Order Randomizer</div><div style=${{
     fontSize: 12,
@@ -2177,7 +2143,7 @@ function App() {
   }}>
               <div><span style=${{
     fontWeight: 800,
-    color: N,
+    color: INK,
     fontSize: 13
   }}>Round ${dr + 1}</span><span style=${{
     color: GY,
@@ -2196,7 +2162,7 @@ function App() {
     background: "#fff",
     borderRadius: 10,
     overflow: "hidden",
-    border: "1px solid #E5E5E5",
+    border: "1px solid #e7e1d4",
     marginBottom: 12,
     overflowX: "auto"
   }}>
@@ -2231,7 +2197,7 @@ function App() {
     }}><td style=${{
       textAlign: "center",
       fontWeight: 800,
-      color: N,
+      color: INK,
       fontSize: 12,
       padding: 8,
       background: LN
@@ -2254,7 +2220,7 @@ function App() {
             ${dor && dr < 7 && html`<div><div style=${{
     fontSize: 10,
     fontWeight: 700,
-    color: N,
+    color: INK,
     letterSpacing: 1.5,
     marginBottom: 8
   }}>AVAILABLE (${avail.length})</div><div style=${{
@@ -2271,7 +2237,7 @@ function App() {
       padding: "6px 12px",
       fontSize: 12,
       fontWeight: 500,
-      color: N,
+      color: INK,
       fontFamily: "'Libre Franklin',sans-serif"
     }} onMouseEnter=${function (e) {
       e.currentTarget.style.background = LG;
@@ -2293,7 +2259,7 @@ function App() {
   }}>${"🎉"}</div><div style=${{
     fontSize: 16,
     fontWeight: 800,
-    color: N
+    color: INK
   }}>Draft complete. Rosters locked.</div><div style=${{
     fontSize: 13,
     color: GY,
@@ -2316,7 +2282,7 @@ function App() {
           
           <div style=${{
     background: N,
-    borderRadius: 12,
+    borderRadius: 8,
     padding: "32px 24px",
     textAlign: "center",
     marginBottom: 24,
@@ -2368,7 +2334,7 @@ function App() {
             <div style=${{
     fontSize: 22,
     fontWeight: 900,
-    color: N,
+    color: INK,
     fontFamily: "'Playfair Display',serif"
   }}>WINS ARE ALL THAT MATTER</div>
             <div style=${{
@@ -2381,7 +2347,7 @@ function App() {
           
           <div style=${{
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
     gap: 16,
     marginBottom: 24
   }}>
@@ -2403,12 +2369,12 @@ function App() {
     items: ["Tied on total wins: the manager whose best team has the most wins takes it.", "Example: both at 580. Best teams 95 and 91. The 95 wins."]
   }, {
     icon: "05",
-    title: "ENTRY & PRIZES",
-    items: ["Entry: $75.", "$50 regular season pool + $25 World Series pool.", "Prize pool: $225.", "Regular season champ: $150, winner take all.", "World Series: $75 to the manager who drafted the winner.", "Best single team: bragging rights and the Sharpshooter badge."]
+    title: "FREE TO PLAY",
+    items: ["No entry fee.", "No prizes.", "The regular season champ takes the league title.", "The manager who drafted the World Series winner takes that side contest.", "Best single team: bragging rights and the Sharpshooter badge."]
   }, {
     icon: "06",
     title: "WORLD SERIES",
-    items: ["Draft the 2026 World Series winner and take the pool.", "$25 in. $75 out, winner take all.", "No extra pick. A drafted team winning is enough.", "If an undrafted team wins the World Series, everyone is banned. No appeals."]
+    items: ["Draft the 2026 World Series winner.", "No extra pick. A drafted team winning is enough.", "If an undrafted team wins the World Series, everyone is banned. No appeals."]
   }, {
     icon: "07",
     title: "COMMISSIONER",
@@ -2420,9 +2386,9 @@ function App() {
   }].map(function (section) {
     return html`<div key=${section.title} style=${{
       background: "#fff",
-      borderRadius: 12,
+      borderRadius: 8,
       overflow: "hidden",
-      border: "1px solid #E5E5E5"
+      border: "1px solid #e7e1d4"
     }}>
               <div style=${{
       background: N,
@@ -2467,9 +2433,9 @@ function App() {
           
           <div style=${{
     background: "#fff",
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: "hidden",
-    border: "1px solid #E5E5E5",
+    border: "1px solid #e7e1d4",
     marginBottom: 24
   }}>
             <div style=${{
@@ -2521,7 +2487,7 @@ function App() {
       minWidth: 50,
       fontSize: 13,
       fontWeight: 800,
-      color: N
+      color: INK
     }}>${d.date}</div>
                 <div style=${{
       flex: 1
@@ -2529,7 +2495,7 @@ function App() {
                   <div style=${{
       fontSize: 12,
       fontWeight: 600,
-      color: N
+      color: INK
     }}>${d.label}</div>
                 </div>
                 <span style=${{
@@ -2547,9 +2513,9 @@ function App() {
           <div style=${{
     marginTop: 24,
     background: "#fff",
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: "hidden",
-    border: "1px solid #E5E5E5",
+    border: "1px solid #e7e1d4",
     marginBottom: 24
   }}>
             <div style=${{
@@ -2603,7 +2569,7 @@ function App() {
       textAlign: "center",
       padding: "12px 16px",
       borderRadius: 10,
-      border: sel ? "2px solid " + G : "1px solid #E5E5E5",
+      border: sel ? "2px solid " + G : "1px solid #e7e1d4",
       cursor: isAdmin ? "pointer" : "default",
       minWidth: 80
     }}>
@@ -2621,7 +2587,7 @@ function App() {
                     <div style=${{
       fontSize: 11,
       fontWeight: 700,
-      color: N
+      color: INK
     }}>${lg.name}</div>
                     <div style=${{
       fontSize: 8,
@@ -2680,7 +2646,7 @@ function App() {
           
           <div style=${{
     background: N,
-    borderRadius: 12,
+    borderRadius: 8,
     padding: "24px",
     textAlign: "center"
   }}>
@@ -2729,7 +2695,7 @@ function App() {
     padding: "12px 0 16px",
     fontSize: 10,
     color: GY
-  }}>MLB Team League 2026 · Est. 2015 · $225 pool · Champ: Ripcity</div>
+  }}>MLB Team League 2026 · Est. 2015 · Free to play · Champ: Ripcity</div>
     </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
