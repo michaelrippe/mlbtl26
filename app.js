@@ -269,17 +269,12 @@ function App() {
     btn.textContent = authUser ? "Sign out" : "Sign in with Google";
     btn.style.background = "transparent";
     btn.style.borderRadius = "6px";
-    btn.style.padding = "4px 10px";
-    btn.style.fontSize = "10px";
+    btn.style.padding = "6px 12px";
+    btn.style.fontSize = "12px";
     btn.style.fontWeight = "700";
     btn.style.fontFamily = "'Libre Franklin',sans-serif";
-    if (authUser) {
-      btn.style.border = "1px solid #ffffff55";
-      btn.style.color = "#fff";
-    } else {
-      btn.style.border = "1px solid " + G;
-      btn.style.color = G;
-    }
+    btn.style.border = "1px solid #1B2A4A";
+    btn.style.color = "#1B2A4A";
   }, [authUser]);
   React.useEffect(function () {
     var slot = document.getElementById("hdr-champ");
@@ -1122,16 +1117,7 @@ function App() {
     color: G,
     fontSize: 11
   }}>7-TEAM WINS</span>
-                <button onClick=${shareStandings} style=${{
-    background: G,
-    color: N,
-    border: "none",
-    borderRadius: 6,
-    padding: "5px 12px",
-    fontSize: 10,
-    fontWeight: 700,
-    fontFamily: "'Libre Franklin',sans-serif"
-  }}>SHARE</button>
+                <button className="share-btn" onClick=${shareStandings}>SHARE</button>
               </div>
             </div>
             <table className="st-table" style=${{
@@ -2065,16 +2051,7 @@ function App() {
     fontFamily: "'Libre Franklin',sans-serif",
     minWidth: 200
   }} />
-              <button onClick=${shareDraftResults} style=${{
-    background: G,
-    color: N,
-    border: "none",
-    borderRadius: 6,
-    padding: "8px 20px",
-    fontSize: 11,
-    fontWeight: 700,
-    fontFamily: "'Libre Franklin',sans-serif"
-  }}>SHARE DRAFT</button>
+              <button className="share-btn" onClick=${shareDraftResults}>SHARE DRAFT</button>
             </div>
           </div>` : html`<div>
             <div className="draft-mgr-grid" style=${{
