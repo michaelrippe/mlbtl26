@@ -266,20 +266,26 @@ function App() {
       text: "Draft whole MLB teams with friends. Most combined wins takes it. Free to play.",
       url: url
     };
+    function copyLink() {
+      var copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
+      copy.then(function () {
+        showToast("Link copied");
+        setShareOpen(false);
+      }).catch(function () {
+        showToast("Couldn't copy the link");
+      });
+    }
     if (navigator.share) {
       navigator.share(payload).then(function () {
         showToast("Shared");
         setShareOpen(false);
-      }).catch(function () {});
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyLink();
+      });
       return;
     }
-    var copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
-    copy.then(function () {
-      showToast("Link copied");
-      setShareOpen(false);
-    }).catch(function () {
-      showToast("Couldn't copy the link");
-    });
+    copyLink();
   }
   function shareStandings() {
     if (!standingsRef.current || shareBusy) return;
@@ -315,6 +321,14 @@ function App() {
           title: "MLB Team League 2026 Standings"
         }).then(function () {
           showToast("Shared");
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "mlb-tl-standings.png";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast("Image saved");
         });
       }
       var a = document.createElement("a");
