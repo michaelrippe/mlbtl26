@@ -290,13 +290,16 @@ function App() {
   function shareStandings() {
     if (!standingsRef.current || shareBusy) return;
     setShareBusy(true);
+    setShareOpen(false);
     var card = standingsRef.current;
     var btn = card.querySelector(".share-btn");
+    var pop = card.querySelector(".share-pop");
     var stamp = document.createElement("div");
     stamp.className = "share-stamp";
     stamp.textContent = "mlb.playteamleague.com";
     stamp.style.cssText = "text-align:center;padding:8px 12px 10px;font-size:11px;font-weight:700;color:#5a554c;background:#fff";
     if (btn) btn.style.visibility = "hidden";
+    if (pop) pop.style.display = "none";
     card.appendChild(stamp);
     loadHtml2Canvas().then(function (html2canvas) {
       return html2canvas(card, {
@@ -342,6 +345,7 @@ function App() {
     }).then(function () {
       if (stamp.parentNode) stamp.parentNode.removeChild(stamp);
       if (btn) btn.style.visibility = "";
+      if (pop) pop.style.display = "";
       setShareBusy(false);
       setShareOpen(false);
     });
