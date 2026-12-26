@@ -240,6 +240,9 @@ function App() {
   const [ticker, setTicker] = React.useState([]);
   const [tickPaused, setTickPaused] = React.useState(false);
   const [focusMgr, setFocusMgr] = React.useState("All");
+  const [shareOpen, setShareOpen] = React.useState(false);
+  const [shareBusy, setShareBusy] = React.useState(false);
+  const [toast, setToast] = React.useState("");
   const [signName, setSignName] = React.useState("");
   const [signEmail, setSignEmail] = React.useState("");
   const [signLeagues, setSignLeagues] = React.useState([]);
@@ -250,34 +253,83 @@ function App() {
   const weekSaved = React.useRef(false);
   const standingsRef = React.useRef(null);
   const draftResultsRef = React.useRef(null);
+  function showToast(text) {
+    setToast(text);
+    setTimeout(function () {
+      setToast("");
+    }, 2200);
+  }
+  function shareLink() {
+    var url = "https://mlb.playteamleague.com/";
+    var payload = {
+      title: "MLB Team League 2026",
+      text: "Draft whole MLB teams with friends. Most combined wins takes it. Free to play.",
+      url: url
+    };
+    if (navigator.share) {
+      navigator.share(payload).then(function () {
+        showToast("Shared");
+        setShareOpen(false);
+      }).catch(function () {});
+      return;
+    }
+    var copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
+    copy.then(function () {
+      showToast("Link copied");
+      setShareOpen(false);
+    }).catch(function () {
+      showToast("Couldn't copy the link");
+    });
+  }
   function shareStandings() {
-    if (!standingsRef.current) return;
+    if (!standingsRef.current || shareBusy) return;
+    setShareBusy(true);
+    var card = standingsRef.current;
+    var btn = card.querySelector(".share-btn");
+    var stamp = document.createElement("div");
+    stamp.className = "share-stamp";
+    stamp.textContent = "mlb.playteamleague.com";
+    stamp.style.cssText = "text-align:center;padding:8px 12px 10px;font-size:11px;font-weight:700;color:#5a554c;background:#fff";
+    if (btn) btn.style.visibility = "hidden";
+    card.appendChild(stamp);
     loadHtml2Canvas().then(function (html2canvas) {
-      return html2canvas(standingsRef.current, {
+      return html2canvas(card, {
         backgroundColor: "#f4f1ea",
         scale: 2
       });
     }).then(function (canvas) {
-      canvas.toBlob(function (blob) {
-        if (navigator.share && navigator.canShare && navigator.canShare({
-          files: [new File([blob], "mlb-tl-standings.png", {
-            type: "image/png"
-          })]
-        })) {
-          navigator.share({
-            files: [new File([blob], "mlb-tl-standings.png", {
-              type: "image/png"
-            })],
-            title: "MLB Team League 2026 Standings"
-          });
-        } else {
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "mlb-tl-standings.png";
-          a.click();
-          URL.revokeObjectURL(a.href);
-        }
-      }, "image/png");
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);else reject(new Error("empty"));
+        }, "image/png");
+      });
+    }).then(function (blob) {
+      var file = new File([blob], "mlb-tl-standings.png", {
+        type: "image/png"
+      });
+      if (navigator.share && navigator.canShare && navigator.canShare({
+        files: [file]
+      })) {
+        return navigator.share({
+          files: [file],
+          title: "MLB Team League 2026 Standings"
+        }).then(function () {
+          showToast("Shared");
+        });
+      }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mlb-tl-standings.png";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Image saved");
+    }).catch(function () {
+      showToast("Couldn't save the image");
+    }).then(function () {
+      if (stamp.parentNode) stamp.parentNode.removeChild(stamp);
+      if (btn) btn.style.visibility = "";
+      setShareBusy(false);
+      setShareOpen(false);
     });
   }
   function shareDraftResults() {
@@ -1130,9 +1182,8 @@ function App() {
           <div className="st-wrap" style=${{
     background: "#fff",
     borderRadius: 8,
-    overflow: "hidden",
-    border: "1px solid #e7e1d4",
-    overflowX: "auto"
+    overflow: "visible",
+    border: "1px solid #e7e1d4"
   }} ref=${standingsRef}>
             <div style=${{
     background: N,
@@ -1165,7 +1216,15 @@ function App() {
     fontWeight: 700,
     fontFamily: "'Libre Franklin',sans-serif"
   }}>${syncing ? "..." : "SYNC NOW"}</button>`}
-                <button className="share-btn" onClick=${shareStandings}>SHARE</button>
+                <div className="share-wrap">
+                  <button className="share-btn" onClick=${function () {
+    setShareOpen(!shareOpen);
+  }}>SHARE</button>
+                  ${shareOpen && html`<div className="share-pop" role="dialog" aria-label="Share standings">
+                    <button type="button" onClick=${shareLink}>Share link</button>
+                    <button type="button" disabled=${shareBusy} onClick=${shareStandings}>${shareBusy ? "Saving…" : "Share standings image"}</button>
+                  </div>`}
+                </div>
               </div>
             </div>
             <table className="st-table" style=${{
@@ -1214,7 +1273,7 @@ function App() {
         fontSize: 18,
         color: ranks[i] === 1 ? N : INK,
         fontFamily: "'Playfair Display',Georgia,serif"
-      }}>${isTied ? "T" + ranks[i] : ranks[i]}</td>
+      }}>${isTied ? "T" + ranks[i] : ranks[i]}${liveMove && mv ? html`<span className=${"mob-move " + (mv > 0 ? "mu" : "md")}>${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : null}</td>
                   <td style=${{
         padding: "8px 12px",
         fontWeight: 700,
@@ -2788,12 +2847,8 @@ function App() {
 
       </div>
 
-      <div style=${{
-    textAlign: "center",
-    padding: "12px 0 16px",
-    fontSize: 10,
-    color: GY
-  }}>Team League · playteamleague.com · Live via ESPN</div>
+      <div className="site-footer">Team League · playteamleague.com · Live via ESPN</div>
+      ${toast ? html`<div className="share-toast" role="status">${toast}</div>` : null}
     </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
