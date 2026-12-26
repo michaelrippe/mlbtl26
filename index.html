@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1B2A4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MLB Team League">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>MLB Team League 2026 Free Friends Draft</title>
 <meta name="description" content="Play the free MLB friends draft. Four managers each pick seven teams and the most regular season wins takes the league. Live standings, no entry fee, no prizes.">
 <link rel="canonical" href="https://mlb.playteamleague.com/">
@@ -29,7 +34,7 @@
 <link rel="preconnect" href="https://mlbtl26-default-rtdb.firebaseio.com" crossorigin>
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" as="script" crossorigin>
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" as="script" crossorigin>
-<link rel="preload" href="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js" as="script" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js" as="script" crossorigin integrity="sha384-toVdrLSMaw7Y55MowcKqkmFL/Ek6Sky62NOk0b5sDDZBu2wcoPyyQUt9unDVjXhL">
 <link rel="preload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" as="script" crossorigin>
 <link rel="preload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js" as="script" crossorigin>
 <link rel="preload" href="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js" as="script" crossorigin>
@@ -67,8 +72,16 @@ h1{font-size:22px!important}
 .division-grid{grid-template-columns:1fr!important}
 .ticker-track{animation-duration:30s}
 }
-.hdr{background:#1B2A4A;border-bottom:2px solid #C9A84C}
+.hdr{background:#1B2A4A;border-bottom:2px solid #C9A84C;padding-top:calc(16px + env(safe-area-inset-top))}
 .tl-hub{display:flex;align-items:center;width:max-content;min-height:24px;margin:0 0 4px;color:#F7F6F3;font-size:12px;font-weight:600;letter-spacing:.02em;line-height:1;text-decoration:none}
+.mob-move{display:none}
+.share-wrap{position:relative}
+.share-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:210px;background:#fff;border:1px solid #e7e1d4;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.share-pop button{min-height:36px;border:1px solid #e7e1d4;border-radius:6px;background:#fff;color:#111111;font:800 12px 'Libre Franklin',-apple-system,BlinkMacSystemFont,sans-serif;padding:8px 10px;text-align:left}
+.share-pop button:disabled{opacity:.6}
+.share-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:#1B2A4A;color:#fff;font-size:13px;font-weight:800;padding:10px 14px;border-radius:8px}
+.site-footer{text-align:center;padding:12px 0 calc(16px + env(safe-area-inset-bottom));font-size:10px;color:#5a554c}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .tl-hub:hover{color:#C9A84C}
 .tl-hub:focus-visible{outline:2px solid #C9A84C;outline-offset:2px}
 .play-badge{display:block;width:max-content;background:#ff4f00;color:#111111;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;line-height:1;margin:0 0 6px;border-radius:4px}
@@ -120,7 +133,13 @@ h1{font-size:22px!important}
 .hist-table{width:100%;table-layout:fixed}
 .hist-table th,.hist-table td{overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:640px){
-.hdr{padding-left:14px!important;padding-right:14px!important}
+.hdr{padding-top:calc(16px + env(safe-area-inset-top))!important;padding-left:max(14px, env(safe-area-inset-left))!important;padding-right:max(14px, env(safe-area-inset-right))!important}
+.tl-hub{min-height:44px}
+#tl-join.is-mobile .tl-join-email{min-height:44px;height:44px}
+#tl-join.is-mobile .tl-join-go{width:44px;height:44px}
+#tl-join.is-mobile{min-height:52px;height:auto}
+.share-pop button{min-height:44px}
+.mob-move{display:inline;margin-left:3px;font-size:11px;font-weight:800}
 .hdr h1{font-size:22px!important}
 .hdr .tabs{margin-bottom:16px}
 .tabs button{flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
@@ -181,6 +200,9 @@ h1{font-size:22px!important}
 .hdr.tl-join-pad{padding-bottom:48px!important}
 }
 /* TL-JOIN-BAR END */
+@media(max-width:640px){
+.hdr.tl-join-pad{padding-bottom:56px!important}
+}
 @media(min-width:641px){
 .hdr .hdr-banners{grid-column:1 / -1;grid-row:3}
 .hdr .tabs{margin-top:0!important}
@@ -282,6 +304,9 @@ h1{font-size:22px!important}
  }
  requestAnimationFrame(function(){requestAnimationFrame(function(){load(0)})});
 })();
+window.addEventListener("load",function(){
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
+});
 </script>
 <!-- TL-JOIN-BAR START -->
 <form id="tl-join" class="tl-join" novalidate>
